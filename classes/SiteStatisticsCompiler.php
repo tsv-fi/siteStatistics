@@ -31,11 +31,11 @@ use Illuminate\Support\Facades\DB;
 
 class SiteStatisticsCompiler
 {
-    /** Number of submissions and journals shown in the most read lists */
-    public const MOST_READ_COUNT = 10;
+    /** Number of submissions in the most read lists */
+    public const MOST_READ_COUNT = 20;
 
-    /** Number of submissions in the list of recently published most read submissions */
-    public const RECENT_MOST_READ_COUNT = 30;
+    /** Number of journals in the most read journals list */
+    public const MOST_READ_JOURNALS_COUNT = 10;
 
     /** Submissions first published within this number of days are recently published */
     public const RECENT_PUBLISHED_DAYS = 365;
@@ -106,8 +106,7 @@ class SiteStatisticsCompiler
         // Most read recently published submissions and most read journals during the last days, from one query
         [$lastDaysDownloads, $lastDaysContextIds] = $this->getLastDaysDownloads($contextIds);
         $statistics['lastMonthMostRead'] = $this->getMostReadPublished(
-            array_intersect_key($lastDaysDownloads, $this->getRecentlyPublishedSubmissionIds($contextIds)),
-            self::RECENT_MOST_READ_COUNT
+            array_intersect_key($lastDaysDownloads, $this->getRecentlyPublishedSubmissionIds($contextIds))
         );
         $statistics['mostReadJournals'] = $this->getMostReadJournals($lastDaysDownloads, $lastDaysContextIds);
 
@@ -220,11 +219,10 @@ class SiteStatisticsCompiler
      * Get the most downloaded submissions that are still published
      *
      * @param array<int,int> $downloads Downloads by submission ID
-     * @param int $count Maximum number of submissions
      *
      * @return array List of [submissionId, metric] items, most downloaded first
      */
-    protected function getMostReadPublished(array $downloads, int $count = self::MOST_READ_COUNT): array
+    protected function getMostReadPublished(array $downloads): array
     {
         arsort($downloads);
 
@@ -237,7 +235,7 @@ class SiteStatisticsCompiler
                     continue;
                 }
                 $mostRead[] = ['submissionId' => $submissionId, 'metric' => $downloads[$submissionId]];
-                if (count($mostRead) === $count) {
+                if (count($mostRead) === self::MOST_READ_COUNT) {
                     return $mostRead;
                 }
             }
@@ -307,7 +305,7 @@ class SiteStatisticsCompiler
         arsort($journalDownloads);
 
         $mostRead = [];
-        foreach (array_slice($journalDownloads, 0, self::MOST_READ_COUNT, true) as $contextId => $metric) {
+        foreach (array_slice($journalDownloads, 0, self::MOST_READ_JOURNALS_COUNT, true) as $contextId => $metric) {
             if ($metric > 0) {
                 $mostRead[] = ['contextId' => $contextId, 'metric' => $metric];
             }
