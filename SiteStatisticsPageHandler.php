@@ -78,6 +78,7 @@ class SiteStatisticsPageHandler extends Handler
         $this->setupTemplate($request);
         $templateMgr->assign([
             'siteName' => $request->getSite()->getLocalizedTitle(),
+            'siteStatisticsContentTemplate' => $this->plugin->getTemplateResource('siteStatisticsContent.tpl'),
             'submissionListTemplate' => $this->plugin->getTemplateResource('submissionList.tpl'),
         ]);
         if (!empty($statistics)) {
