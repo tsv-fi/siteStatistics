@@ -42,5 +42,8 @@ class UpdateSiteStatisticsJob extends BaseJob
             (new SiteStatisticsCompiler())->compile(),
             'array'
         );
+
+        // The settings cache may have been rebuilt from the old values during the update
+        $plugin->flushSettingsCache();
     }
 }

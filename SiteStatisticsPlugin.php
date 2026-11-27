@@ -16,9 +16,11 @@ namespace APP\plugins\generic\siteStatistics;
 
 use APP\core\Application;
 use PKP\core\PKPApplication;
+use PKP\db\DAORegistry;
 use PKP\plugins\GenericPlugin;
 use PKP\plugins\Hook;
 use PKP\plugins\PluginRegistry;
+use PKP\plugins\PluginSettingsDAO;
 
 class SiteStatisticsPlugin extends GenericPlugin
 {
@@ -39,6 +41,22 @@ class SiteStatisticsPlugin extends GenericPlugin
         $plugin = PluginRegistry::getPlugin('generic', 'sitestatisticsplugin')
             ?? PluginRegistry::loadPlugin('generic', 'siteStatistics');
         return $plugin instanceof self ? $plugin : null;
+    }
+
+    /**
+     * Flush the cache of the site level settings of this plugin
+     *
+     * PluginSettingsDAO::updateSetting() flushes the settings cache before it
+     * writes the new value to the database. A request that reads the settings
+     * in between rebuilds the cache from the old values, and the cache then
+     * stays stale. This happens easily on a busy site, because every request
+     * reads the settings of this plugin. Flushing again after the update makes
+     * the next read load the new values from the database.
+     */
+    public function flushSettingsCache(): void
+    {
+        $pluginSettingsDao = DAORegistry::getDAO('PluginSettingsDAO'); /** @var PluginSettingsDAO $pluginSettingsDao */
+        $pluginSettingsDao->_getCache(Application::CONTEXT_ID_NONE, $this->getName())->flush();
     }
 
     /**

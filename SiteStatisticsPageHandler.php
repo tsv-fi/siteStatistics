@@ -33,6 +33,9 @@ class SiteStatisticsPageHandler extends Handler
     /** Minimum number of seconds between queueing update jobs from the statistics page */
     public const JOB_QUEUE_INTERVAL = 60 * 60;
 
+    /** Age in seconds after which cached statistics may be stale: the daily update, plus a margin */
+    public const STALE_AFTER = 25 * 60 * 60;
+
     /** Number of languages shown separately, the rest are combined as "Other" */
     public const LANGUAGE_COUNT = 5;
 
@@ -70,7 +73,7 @@ class SiteStatisticsPageHandler extends Handler
         // The statistics are compiled by a scheduled task. If they are
         // not available yet, e.g. right after enabling the plugin, queue
         // the update job instead of compiling them during the request.
-        $statistics = $this->plugin->getSetting(Application::CONTEXT_ID_NONE, SiteStatisticsPlugin::SETTING_STATISTICS);
+        $statistics = $this->getStatistics();
         if (empty($statistics)) {
             $this->queueUpdateJob();
         }
@@ -100,6 +103,24 @@ class SiteStatisticsPageHandler extends Handler
         }
 
         return $templateMgr->display($this->plugin->getTemplateResource('siteStatistics.tpl'));
+    }
+
+    /**
+     * Get the compiled statistics
+     *
+     * The statistics are saved by the update job, in another process than the
+     * one showing the page. If the cached settings have no statistics or only
+     * old ones, the settings cache may be stale, so flush it and read the
+     * statistics again from the database.
+     */
+    protected function getStatistics(): ?array
+    {
+        $statistics = $this->plugin->getSetting(Application::CONTEXT_ID_NONE, SiteStatisticsPlugin::SETTING_STATISTICS);
+        if (empty($statistics) || time() - (int) ($statistics['generatedAt'] ?? 0) > self::STALE_AFTER) {
+            $this->plugin->flushSettingsCache();
+            $statistics = $this->plugin->getSetting(Application::CONTEXT_ID_NONE, SiteStatisticsPlugin::SETTING_STATISTICS);
+        }
+        return is_array($statistics) && !empty($statistics) ? $statistics : null;
     }
 
     /**
