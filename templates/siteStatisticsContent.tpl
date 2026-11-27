@@ -73,22 +73,25 @@
 					<div class="site-stats__chart-canvas" aria-hidden="true">
 						<canvas></canvas>
 					</div>
-					<table class="site-stats__screen-reader-only" aria-labelledby="site-stats-by-year-heading">
-						<thead>
-							<tr>
-								<th scope="col">{translate key="plugins.generic.siteStatistics.year"}</th>
-								<th scope="col">{translate key="plugins.generic.siteStatistics.submissionCount"}</th>
-							</tr>
-						</thead>
-						<tbody>
-							{foreach from=$submissionsByYear item="year"}
+					{* Visually hidden on a div: on a table, the height and overflow of the hidden class do not apply *}
+					<div class="site-stats__screen-reader-only">
+						<table aria-labelledby="site-stats-by-year-heading">
+							<thead>
 								<tr>
-									<th scope="row">{$year.label|escape}</th>
-									<td data-value="{$year.value|escape}">{$year.formattedValue|escape}</td>
+									<th scope="col">{translate key="plugins.generic.siteStatistics.year"}</th>
+									<th scope="col">{translate key="plugins.generic.siteStatistics.submissionCount"}</th>
 								</tr>
-							{/foreach}
-						</tbody>
-					</table>
+							</thead>
+							<tbody>
+								{foreach from=$submissionsByYear item="year"}
+									<tr>
+										<th scope="row">{$year.label|escape}</th>
+										<td data-value="{$year.value|escape}">{$year.formattedValue|escape}</td>
+									</tr>
+								{/foreach}
+							</tbody>
+						</table>
+					</div>
 				</div>
 			{else}
 				<p class="site-stats__empty">
