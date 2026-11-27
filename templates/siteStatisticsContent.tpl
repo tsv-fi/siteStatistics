@@ -134,12 +134,15 @@
 					{translate key="plugins.generic.siteStatistics.submissionsByLanguage"}
 				</h2>
 				{if $submissionsByLanguage}
-					{* The chart is hidden from screen readers and the table is only visible to screen readers *}
+					{*
+					 * The chart is hidden from screen readers. The table is the legend of the chart,
+					 * with the numbers, so also the smallest languages can be read.
+					 *}
 					<div class="site-stats__chart site-stats__chart--pie" data-site-stats-chart="pie">
 						<div class="site-stats__chart-canvas" aria-hidden="true">
 							<canvas></canvas>
 						</div>
-						<table class="site-stats__screen-reader-only" aria-labelledby="site-stats-languages-heading">
+						<table class="site-stats__legend" aria-labelledby="site-stats-languages-heading">
 							<thead>
 								<tr>
 									<th scope="col">{translate key="plugins.generic.siteStatistics.language"}</th>
@@ -150,7 +153,7 @@
 							<tbody>
 								{foreach from=$submissionsByLanguage item="language"}
 									<tr>
-										<th scope="row">{$language.label|escape}</th>
+										<th scope="row"><span class="site-stats__legend-swatch" aria-hidden="true"></span>{$language.label|escape}</th>
 										<td data-value="{$language.value|escape}">{$language.formattedValue|escape}</td>
 										<td>{$language.formattedPercentOfTotal|escape}</td>
 									</tr>

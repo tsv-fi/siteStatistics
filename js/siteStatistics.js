@@ -109,10 +109,8 @@
 			colors.push(cssVar(container, `--site-stats-chart-color-${i}`, '#1e6292'));
 		}
 
-		options.plugins.legend = {
-			position: 'bottom',
-			labels: {usePointStyle: true, pointStyle: 'circle'},
-		};
+		// The data table next to the chart is shown as its legend
+		options.plugins.legend = {display: false};
 
 		return {
 			type: 'pie',

@@ -25,7 +25,7 @@
 	--site-stats-heading-size: 1.5rem;       /* section headings */
 	--site-stats-heading-weight: 700;
 	--site-stats-chart-height: 16rem;       /* column chart */
-	--site-stats-pie-chart-height: 18rem;   /* pie chart, including the legend */
+	--site-stats-pie-chart-height: 15rem;   /* pie chart */
 
 	/* Pie chart slices, in order. The last one is used for "Other". */
 	--site-stats-chart-color-1: #1e6292;
@@ -171,6 +171,49 @@
 .site-stats__chart:not(.site-stats__chart--ready) .site-stats__chart-canvas {
 	display: none;
 }
+
+/* Legend of the pie chart: the data table, with a colour swatch for each slice */
+
+.site-stats__legend {
+	width: 100%;
+	margin-top: 1rem;
+	border-collapse: collapse;
+	font-size: 0.875rem;
+	font-variant-numeric: tabular-nums;
+}
+
+.site-stats__legend th,
+.site-stats__legend td {
+	padding: 0.375rem 0.5rem;
+	text-align: right;
+	border-bottom: 1px solid var(--site-stats-border);
+}
+
+.site-stats__legend th:first-child {
+	text-align: left;
+	font-weight: normal;
+}
+
+.site-stats__legend thead th {
+	color: var(--site-stats-text-muted);
+	font-weight: normal;
+}
+
+.site-stats__legend-swatch {
+	display: inline-block;
+	width: 0.75rem;
+	height: 0.75rem;
+	margin-right: 0.5rem;
+	border-radius: 50%;
+	vertical-align: -0.05em;
+}
+
+.site-stats__legend tbody tr:nth-child(6n+1) .site-stats__legend-swatch { background: var(--site-stats-chart-color-1); }
+.site-stats__legend tbody tr:nth-child(6n+2) .site-stats__legend-swatch { background: var(--site-stats-chart-color-2); }
+.site-stats__legend tbody tr:nth-child(6n+3) .site-stats__legend-swatch { background: var(--site-stats-chart-color-3); }
+.site-stats__legend tbody tr:nth-child(6n+4) .site-stats__legend-swatch { background: var(--site-stats-chart-color-4); }
+.site-stats__legend tbody tr:nth-child(6n+5) .site-stats__legend-swatch { background: var(--site-stats-chart-color-5); }
+.site-stats__legend tbody tr:nth-child(6n+6) .site-stats__legend-swatch { background: var(--site-stats-chart-color-6); }
 
 /* Lists: most read journals and articles */
 
