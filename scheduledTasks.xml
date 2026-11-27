@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!--
+  * plugins/generic/siteStatistics/scheduledTasks.xml
+  *
+  * Copyright (c) 2014-2026 Simon Fraser University
+  * Copyright (c) 2003-2026 John Willinsky
+  * Distributed under the GNU GPL v3. For full terms see the file docs/COPYING.
+  *
+  * Site Statistics plugin scheduled tasks.
+  *
+  * Updates the site statistics once a day. The task runs in the early morning
+  * so that the usage statistics of the previous day have been processed.
+  -->
+
+<!DOCTYPE scheduled_tasks SYSTEM "../../../lib/pkp/dtd/scheduledTasks.dtd">
+
+<scheduled_tasks>
+	<task class="APP\plugins\generic\siteStatistics\tasks\UpdateSiteStatisticsTask">
+		<descr>Update the site wide statistics shown on the site statistics page.</descr>
+		<frequency hour="3"/>
+	</task>
+</scheduled_tasks>

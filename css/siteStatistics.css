@@ -1,103 +1,211 @@
-.container {
-    color: #333;
-    max-width: 1200px;
-    margin: 0 auto;
-    padding: 20px;
+/**
+ * plugins/generic/siteStatistics/css/siteStatistics.css
+ *
+ * Styles for the site statistics page.
+ *
+ * Fonts and the base text color are inherited from the theme. To change the
+ * look of the page, override the custom properties below in the theme or in
+ * custom CSS, e.g.:
+ *
+ *   .site-stats { --site-stats-accent: #8a1538; }
+ *
+ * The charts are drawn with Chart.js, which reads the chart colors from these
+ * properties when the page is loaded.
+ */
+
+.site-stats {
+	--site-stats-accent: #1e6292;           /* column chart and icons */
+	--site-stats-accent-hover: #164a6e;     /* column chart on hover */
+	--site-stats-surface: #f7f7f7;          /* tiles and list items */
+	--site-stats-surface-hover: #ececec;
+	--site-stats-border: rgba(0, 0, 0, 0.1);
+	--site-stats-text-muted: #666;
+	--site-stats-gap: 1.5rem;
+	--site-stats-radius: 0.5rem;
+	--site-stats-chart-height: 16rem;       /* column chart */
+	--site-stats-pie-chart-height: 18rem;   /* pie chart, including the legend */
+
+	/* Pie chart slices, in order. The last one is used for "Other". */
+	--site-stats-chart-color-1: #1e6292;
+	--site-stats-chart-color-2: #e08a00;
+	--site-stats-chart-color-3: #2a9d8f;
+	--site-stats-chart-color-4: #b5446e;
+	--site-stats-chart-color-5: #8d6cab;
+	--site-stats-chart-color-6: #8c8c8c;
+	--site-stats-chart-border: #fff;        /* lines between the pie chart slices */
 }
-.heading {
-    font-size: 2rem;
-    font-weight: bold;
-    margin-bottom: 1rem;
-    color: #333;
-    display: flex;
-    align-items: center;
+
+/* Sections */
+
+.site-stats__section {
+	margin-bottom: calc(var(--site-stats-gap) * 2);
 }
-.stats-list {
-    list-style: none;
-    padding: 0;
+
+.site-stats__heading {
+	margin: 0 0 1rem;
 }
-.stats-item {
-    background-color: #f7f7f7;
-    padding: 1.5rem;
-    border-radius: 0.5rem;
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    margin-bottom: 1rem;
+
+.site-stats__grid {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	column-gap: calc(var(--site-stats-gap) * 2);
 }
-.stats-title {
-    font-size: 1.5rem;
-    font-weight: 500;
-    display: flex;
-    align-items: center;
-    color: #333;
-}
-.stats-icon {
-    margin-right: 0.5rem;
-    color: #666;
-}
-.stats-value {
-    font-size: 2rem;
-    font-weight: bold;
-    color: #333;
-}
-.grid {
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: 2rem;
-}
+
 @media (min-width: 768px) {
-    .grid {
-        grid-template-columns: 1fr 1fr;
-    }
+	.site-stats__grid {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
 }
-.list-heading {
-    font-size: 2rem;
-    font-weight: bold;
-    margin-bottom: 1rem;
-    color: #333;
+
+.site-stats__updated,
+.site-stats__empty {
+	color: var(--site-stats-text-muted);
 }
-.submission-list {
-    list-style: none;
-    padding: 0;
+
+.site-stats__notice {
+	padding: 1rem;
+	background: var(--site-stats-surface);
+	border-radius: var(--site-stats-radius);
 }
-.submission-item {
-    background-color: #f7f7f7;
-    padding: 1rem;
-    border-radius: 0.5rem;
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
-    transition: background-color 0.3s;
-    text-decoration: none;
-    color: inherit;
-    display: block;
-    margin-bottom: 1rem;
+
+.site-stats__icon {
+	color: var(--site-stats-accent);
+	margin-right: 0.25rem;
 }
-.submission-item:hover {
-    background-color: #e0e0e0;
+
+/* Only visible to screen readers */
+.site-stats__screen-reader-only {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	margin: -1px;
+	padding: 0;
+	overflow: hidden;
+	clip: rect(0, 0, 0, 0);
+	white-space: nowrap;
+	border: 0;
 }
-.submission-title {
-    font-weight: bold;
-    color: #333;
+
+/* Key figure tiles */
+
+/*
+ * The number of columns depends on the width of the section, not the screen,
+ * because the content area of the theme can be narrow also on large screens.
+ * A tile needs about 14rem for a 10 digit number, e.g. 12 400 000 downloads,
+ * so four tiles need 64rem and two need 32rem.
+ */
+.site-stats__section--key-figures {
+	container-type: inline-size;
 }
-.submission-meta {
-    display: flex;
-    justify-content: space-between;
-    margin-top: 0.5rem;
-    font-size: 0.875rem;
+
+.site-stats__tiles {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	gap: var(--site-stats-gap);
+	margin: 0;
+	padding: 0;
+	list-style: none;
 }
-.submission-context {
-    color: #666;
+
+@container (min-width: 32rem) {
+	.site-stats__tiles {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
 }
-.submission-metric {
-    display: flex;
-    align-items: center;
-    background-color: #e0e0e0;
-    color: #333;
-    font-weight: 600;
-    padding: 0.25rem 0.5rem;
-    border-radius: 9999px;
+
+@container (min-width: 64rem) {
+	.site-stats__tiles {
+		grid-template-columns: repeat(4, minmax(0, 1fr));
+	}
 }
-.metric-icon {
-    margin-right: 0.25rem;
+
+.site-stats__tile {
+	display: flex;
+	flex-direction: column;
+	gap: 0.5rem;
+	padding: var(--site-stats-gap);
+	background: var(--site-stats-surface);
+	border-radius: var(--site-stats-radius);
+	box-shadow: 0 1px 3px var(--site-stats-border);
+}
+
+.site-stats__tile-label {
+	color: var(--site-stats-text-muted);
+}
+
+.site-stats__tile-value {
+	font-size: 2rem;
+	font-weight: bold;
+	line-height: 1.2;
+}
+
+/* Charts */
+
+.site-stats__chart {
+	position: relative;
+}
+
+.site-stats__chart-canvas {
+	position: relative;
+	height: var(--site-stats-chart-height);
+}
+
+.site-stats__chart--pie .site-stats__chart-canvas {
+	height: var(--site-stats-pie-chart-height);
+}
+
+/* The chart area is hidden until js/siteStatistics.js has drawn the chart */
+.site-stats__chart:not(.site-stats__chart--ready) .site-stats__chart-canvas {
+	display: none;
+}
+
+/* Lists: most read journals and articles */
+
+.site-stats__list {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.site-stats__list-item {
+	margin-bottom: 1rem;
+}
+
+.site-stats__list-link {
+	display: block;
+	padding: 1rem;
+	color: inherit;
+	text-decoration: none;
+	background: var(--site-stats-surface);
+	border-radius: var(--site-stats-radius);
+	box-shadow: 0 1px 3px var(--site-stats-border);
+	transition: background-color 0.2s;
+}
+
+.site-stats__list-link:hover,
+.site-stats__list-link:focus {
+	background: var(--site-stats-surface-hover);
+}
+
+.site-stats__list-title {
+	display: block;
+	font-weight: bold;
+}
+
+.site-stats__list-meta {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: space-between;
+	gap: 0.5rem;
+	margin-top: 0.5rem;
+	font-size: 0.875rem;
+}
+
+.site-stats__list-secondary {
+	color: var(--site-stats-text-muted);
+}
+
+.site-stats__list-metric {
+	white-space: nowrap;
+	font-weight: 600;
 }

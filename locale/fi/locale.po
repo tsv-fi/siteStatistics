@@ -1,0 +1,94 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: \n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2024-07-30T00:00:00-00:00\n"
+"PO-Revision-Date: 2024-07-30 00:00+0000\n"
+"Last-Translator: ajnyga <ajnyga@gmail.com>\n"
+"Language-Team: \n"
+"Language: fi\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=n != 1;\n"
+"X-Generator: \n"
+
+msgid "plugins.generic.siteStatistics.name"
+msgstr "Sivuston tilastot -lisäosa"
+
+msgid "plugins.generic.siteStatistics.description"
+msgstr "Lisäosa luo julkisen, koko sivuston kattavan tilastosivun."
+
+msgid "plugins.generic.siteStatistics.enabled"
+msgstr "Sivuston tilastot -lisäosa on otettu käyttöön."
+
+msgid "plugins.generic.siteStatistics.disabled"
+msgstr "Sivuston tilastot -lisäosa on poistettu käytöstä."
+
+msgid "plugins.generic.siteStatistics.navMenuItem"
+msgstr "Sivuston tilastot"
+
+msgid "plugins.generic.siteStatistics.navMenuItem.description"
+msgstr "Linkki koko sivuston tilastosivulle."
+
+msgid "plugins.generic.siteStatistics.pageTitle"
+msgstr "{$siteName}: tilastot"
+
+msgid "plugins.generic.siteStatistics.keyNumbers"
+msgstr "Tunnusluvut"
+
+msgid "plugins.generic.siteStatistics.journalCount"
+msgstr "Lehdet"
+
+msgid "plugins.generic.siteStatistics.issueCount"
+msgstr "Julkaistut numerot"
+
+msgid "plugins.generic.siteStatistics.submissionCount"
+msgstr "Julkaistut artikkelit"
+
+msgid "plugins.generic.siteStatistics.allTimeDownloads"
+msgstr "Artikkelien lataukset"
+
+msgid "plugins.generic.siteStatistics.allTimeMostReadSubmissions"
+msgstr "Kaikkien aikojen luetuimmat artikkelit"
+
+msgid "plugins.generic.siteStatistics.lastMonthMostReadSubmissions"
+msgstr "Suosituimmat artikkelit viimeisten 30 päivän aikana"
+
+msgid "plugins.generic.siteStatistics.noData"
+msgstr "Tilastoja ei ole vielä saatavilla."
+
+msgid "plugins.generic.siteStatistics.pending"
+msgstr "Tilastoja kootaan. Tarkista tilanne myöhemmin uudelleen."
+
+msgid "plugins.generic.siteStatistics.updated"
+msgstr "Tilastot päivitetty {$date}."
+
+msgid "plugins.generic.siteStatistics.task.name"
+msgstr "Sivuston tilastojen päivitys"
+
+msgid "plugins.generic.siteStatistics.submissionsByYear"
+msgstr "Julkaistut artikkelit vuosittain"
+
+
+
+msgid "plugins.generic.siteStatistics.year"
+msgstr "Vuosi"
+
+msgid "plugins.generic.siteStatistics.mostReadJournals"
+msgstr "Luetuimmat lehdet viimeisten 30 päivän aikana"
+
+msgid "plugins.generic.siteStatistics.submissionsByLanguage"
+msgstr "Artikkelit kielittäin"
+
+msgid "plugins.generic.siteStatistics.otherLanguages"
+msgstr "Muut"
+
+msgid "plugins.generic.siteStatistics.downloads"
+msgstr "Lataukset: {$downloads}"
+
+msgid "plugins.generic.siteStatistics.language"
+msgstr "Kieli"
+
+msgid "plugins.generic.siteStatistics.share"
+msgstr "Osuus"

@@ -1,10 +1,10 @@
 <?php
 
 /**
- * @file SiteStatisticsPlugin.php
+ * @file plugins/generic/siteStatistics/SiteStatisticsPlugin.php
  *
- * Copyright (c) 2013-2024 Simon Fraser University
- * Copyright (c) 2003-2024 John Willinsky
+ * Copyright (c) 2013-2026 Simon Fraser University
+ * Copyright (c) 2003-2026 John Willinsky
  * Distributed under the GNU GPL v3. For full terms see the file docs/COPYING.
  *
  * @class SiteStatisticsPlugin
@@ -15,16 +15,31 @@
 namespace APP\plugins\generic\siteStatistics;
 
 use APP\core\Application;
-use APP\plugins\generic\siteStatistics\SiteStatisticsPageHandler;
 use PKP\core\PKPApplication;
-use PKP\core\PKPPageRouter;
 use PKP\plugins\GenericPlugin;
 use PKP\plugins\Hook;
-
-define('SITESTATISTICS_NMI_TYPE', 'SITESTATISTICS_NMI');
+use PKP\plugins\PluginRegistry;
 
 class SiteStatisticsPlugin extends GenericPlugin
 {
+    /** Navigation menu item type for the site statistics page */
+    public const NMI_TYPE = 'SITESTATISTICS_NMI';
+
+    /** Plugin setting holding the compiled site statistics */
+    public const SETTING_STATISTICS = 'statistics';
+
+    /** Plugin setting holding the time the update job was last queued from the statistics page */
+    public const SETTING_JOB_QUEUED_AT = 'jobQueuedAt';
+
+    /**
+     * Get the plugin instance, loading the plugin if needed (e.g. in a job or a scheduled task)
+     */
+    public static function getPluginInstance(): ?self
+    {
+        $plugin = PluginRegistry::getPlugin('generic', 'sitestatisticsplugin')
+            ?? PluginRegistry::loadPlugin('generic', 'siteStatistics');
+        return $plugin instanceof self ? $plugin : null;
+    }
 
     /**
      * @copydoc Plugin::register()
@@ -35,78 +50,112 @@ class SiteStatisticsPlugin extends GenericPlugin
     {
         $success = parent::register($category, $path, $mainContextId);
 
-        if (Application::isUnderMaintenance()) {
-            return $success;
-        }
-        
-        // Only show for site level
-        if ($this->getCurrentContextId() != Application::CONTEXT_ID_NONE) {
+        if (!$success || Application::isUnderMaintenance()) {
             return $success;
         }
 
-        if ($success) {
-            Hook::add('LoadHandler', $this->setPageHandler(...));
-            Hook::add('NavigationMenus::itemTypes', $this->addMenuItemTypes(...));
-            Hook::add('NavigationMenus::displaySettings', $this->setMenuItemDisplayDetails(...));
+        // Site plugin: the enabled setting is always stored for the site (context ID 0)
+        if (!$this->getEnabled()) {
+            return $success;
         }
+
+        // Register the scheduled task. This is done also within journals,
+        // because the Acron plugin may parse the cron tab on any request.
+        Hook::add('AcronPlugin::parseCronTab', $this->addScheduledTasks(...));
+
+        // Only active on site level requests, never within a journal
+        if (Application::get()->getRequest()->getContext() !== null) {
+            return $success;
+        }
+
+        Hook::add('LoadHandler', $this->setPageHandler(...));
+        Hook::add('NavigationMenus::itemTypes', $this->addMenuItemTypes(...));
+        Hook::add('NavigationMenus::displaySettings', $this->setMenuItemDisplayDetails(...));
+
         return $success;
     }
 
     /**
+     * Add the plugin scheduled tasks to the Acron plugin cron tab
+     *
+     * @param array $args [
+     *
+     *      @option array Paths to the scheduled task files
+     * ]
+     */
+    public function addScheduledTasks(string $hookName, array $args): bool
+    {
+        $taskFilesPath = & $args[0];
+        $taskFilesPath[] = $this->getPluginPath() . '/scheduledTasks.xml';
+        return Hook::CONTINUE;
+    }
+
+    /**
      * Route requests for the site statistics page handler
+     *
+     * @param array $args [
+     *
+     *      @option string Page
+     *      @option string Operation
+     *      @option string Source file
+     *      @option Handler Handler
+     * ]
      */
     public function setPageHandler(string $hookName, array $args): bool
     {
-        $page = & $args[0];
+        $page = $args[0];
+        $op = $args[1];
         $handler = & $args[3];
 
-        if ($this->getEnabled() && $page === 'statistics') {
+        // Only the index operation is a page. Without this check every public
+        // method of the handler, e.g. setupTemplate(), could be called as a page.
+        // The operation is empty when the URL does not include it.
+        if ($page === 'statistics' && in_array($op, ['', 'index'], true)) {
             $handler = new SiteStatisticsPageHandler($this);
-            return true;
+            return Hook::ABORT;
         }
-        return false;
+        return Hook::CONTINUE;
     }
 
     /**
-     * Add Navigation Menu Item type
+     * Add the navigation menu item type
      *
-     * @param $hookName string
-     * @param $params array [
-     *        @option array Existing menu item types
+     * @param array $args [
+     *
+     *      @option array Existing menu item types
      * ]
      */
-    public function addMenuItemTypes(string $hookName, array $args)
+    public function addMenuItemTypes(string $hookName, array $args): bool
     {
-        $types =& $args[0];
-        $types[SITESTATISTICS_NMI_TYPE] = [
+        $types = & $args[0];
+        $types[self::NMI_TYPE] = [
             'title' => __('plugins.generic.siteStatistics.navMenuItem'),
             'description' => __('plugins.generic.siteStatistics.navMenuItem.description'),
         ];
+        return Hook::CONTINUE;
     }
 
     /**
-     * Set the display details for the custom menu item types
+     * Set the display details for the custom menu item type
      *
-     * @param $hookName string
-     * @param $args array [
-     *        @option NavigationMenuItem
+     * @param array $args [
+     *
+     *      @option NavigationMenuItem
      * ]
      */
-    public function setMenuItemDisplayDetails(string $hookName, array $args)
+    public function setMenuItemDisplayDetails(string $hookName, array $args): bool
     {
-        $navigationMenuItem =& $args[0];
-        if ($navigationMenuItem->getType() === SITESTATISTICS_NMI_TYPE) {
+        $navigationMenuItem = $args[0];
+        if ($navigationMenuItem->getType() === self::NMI_TYPE) {
             $request = Application::get()->getRequest();
-            $dispatcher = $request->getDispatcher();
-            $navigationMenuItem->setUrl($dispatcher->url(
+            $navigationMenuItem->setUrl($request->getDispatcher()->url(
                 $request,
                 PKPApplication::ROUTE_PAGE,
                 'index',
-                'statistics',
-                null,
-                null
+                'statistics'
             ));
         }
+        return Hook::CONTINUE;
     }
 
     /**
@@ -114,16 +163,7 @@ class SiteStatisticsPlugin extends GenericPlugin
      */
     public function isSitePlugin(): bool
     {
-        // This is a site-wide plugin.
         return true;
-    }
-
-    /**
-     * @copydoc LazyLoadPlugin::getName()
-     */
-    public function getName(): string
-    {
-        return 'siteStatisticsPlugin';
     }
 
     /**
@@ -141,9 +181,4 @@ class SiteStatisticsPlugin extends GenericPlugin
     {
         return __('plugins.generic.siteStatistics.description');
     }
-
-}
-
-if (!PKP_STRICT_MODE) {
-    class_alias('\APP\plugins\generic\siteStatistics\SiteStatisticsPlugin', '\SiteStatisticsPlugin');
 }

@@ -1,0 +1,94 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: \n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2024-07-30T00:00:00-00:00\n"
+"PO-Revision-Date: 2024-07-30 00:00+0000\n"
+"Last-Translator: ajnyga <ajnyga@gmail.com>\n"
+"Language-Team: \n"
+"Language: sv\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=n != 1;\n"
+"X-Generator: \n"
+
+msgid "plugins.generic.siteStatistics.name"
+msgstr "Plugin för webbplatsstatistik"
+
+msgid "plugins.generic.siteStatistics.description"
+msgstr "Denna plugin skapar en offentlig statistiksida för hela webbplatsen."
+
+msgid "plugins.generic.siteStatistics.enabled"
+msgstr "Pluginen för webbplatsstatistik har aktiverats."
+
+msgid "plugins.generic.siteStatistics.disabled"
+msgstr "Pluginen för webbplatsstatistik har inaktiverats."
+
+msgid "plugins.generic.siteStatistics.navMenuItem"
+msgstr "Webbplatsstatistik"
+
+msgid "plugins.generic.siteStatistics.navMenuItem.description"
+msgstr "Länk till statistiksidan för hela webbplatsen."
+
+msgid "plugins.generic.siteStatistics.pageTitle"
+msgstr "Statistik för {$siteName}"
+
+msgid "plugins.generic.siteStatistics.keyNumbers"
+msgstr "Nyckeltal"
+
+msgid "plugins.generic.siteStatistics.journalCount"
+msgstr "Tidskrifter"
+
+msgid "plugins.generic.siteStatistics.issueCount"
+msgstr "Publicerade nummer"
+
+msgid "plugins.generic.siteStatistics.submissionCount"
+msgstr "Publicerade artiklar"
+
+msgid "plugins.generic.siteStatistics.allTimeDownloads"
+msgstr "Nedladdningar av artiklar"
+
+msgid "plugins.generic.siteStatistics.allTimeMostReadSubmissions"
+msgstr "Mest lästa artiklar genom tiderna"
+
+msgid "plugins.generic.siteStatistics.lastMonthMostReadSubmissions"
+msgstr "Populära artiklar de senaste 30 dagarna"
+
+msgid "plugins.generic.siteStatistics.noData"
+msgstr "Ingen statistik finns tillgänglig ännu."
+
+msgid "plugins.generic.siteStatistics.pending"
+msgstr "Statistiken sammanställs. Försök igen senare."
+
+msgid "plugins.generic.siteStatistics.updated"
+msgstr "Statistiken uppdaterades {$date}."
+
+msgid "plugins.generic.siteStatistics.task.name"
+msgstr "Uppdatering av webbplatsstatistik"
+
+msgid "plugins.generic.siteStatistics.submissionsByYear"
+msgstr "Publicerade artiklar per år"
+
+
+
+msgid "plugins.generic.siteStatistics.year"
+msgstr "År"
+
+msgid "plugins.generic.siteStatistics.mostReadJournals"
+msgstr "Mest lästa tidskrifter de senaste 30 dagarna"
+
+msgid "plugins.generic.siteStatistics.submissionsByLanguage"
+msgstr "Artiklar per språk"
+
+msgid "plugins.generic.siteStatistics.otherLanguages"
+msgstr "Övriga"
+
+msgid "plugins.generic.siteStatistics.downloads"
+msgstr "Nedladdningar: {$downloads}"
+
+msgid "plugins.generic.siteStatistics.language"
+msgstr "Språk"
+
+msgid "plugins.generic.siteStatistics.share"
+msgstr "Andel"

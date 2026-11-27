@@ -1,0 +1,25 @@
+{
+	"require": {
+		"chartjs/chart.js": "4.6.1"
+	},
+	"config": {
+		"vendor-dir": "lib/vendor",
+		"platform": {
+			"php": "8.2"
+		}
+	},
+	"repositories": [
+		{
+			"type": "package",
+			"package": {
+				"name": "chartjs/chart.js",
+				"version": "4.6.1",
+				"dist": {
+					"type": "tar",
+					"url": "https://registry.npmjs.org/chart.js/-/chart.js-4.6.1.tgz",
+					"shasum": "40a924bc0b92544ed66fa3f4873981152fc62c52"
+				}
+			}
+		}
+	]
+}
