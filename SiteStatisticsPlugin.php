@@ -169,14 +169,12 @@ class SiteStatisticsPlugin extends GenericPlugin
             return $success;
         }
 
+        Hook::add('AcronPlugin::parseCronTab', $this->addScheduledTasks(...));
+
         // Site plugin: the enabled setting is always stored for the site (context ID 0)
         if (!$this->getEnabled()) {
             return $success;
         }
-
-        // Register the scheduled task. This is done also within journals,
-        // because the Acron plugin may parse the cron tab on any request.
-        Hook::add('AcronPlugin::parseCronTab', $this->addScheduledTasks(...));
 
         // Only active on site level requests, never within a journal
         if (Application::get()->getRequest()->getContext() !== null) {
