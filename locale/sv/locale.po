@@ -53,7 +53,10 @@ msgid "plugins.generic.siteStatistics.allTimeMostReadSubmissions"
 msgstr "Mest lästa artiklar genom tiderna"
 
 msgid "plugins.generic.siteStatistics.lastMonthMostReadSubmissions"
-msgstr "Populära artiklar de senaste 30 dagarna"
+msgstr "Mest lästa nya artiklar de senaste 30 dagarna"
+
+msgid "plugins.generic.siteStatistics.lastMonthMostReadSubmissions.description"
+msgstr "Artiklar publicerade under det senaste året."
 
 msgid "plugins.generic.siteStatistics.noData"
 msgstr "Ingen statistik finns tillgänglig ännu."

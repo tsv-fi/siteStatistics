@@ -179,11 +179,14 @@
 				{include file=$submissionListTemplate submissions=$allTimeMostRead}
 			</section>
 
-			{* Most read articles during the last 30 days *}
+			{* Most read recently published articles during the last 30 days *}
 			<section class="site-stats__section site-stats__section--trending">
 				<h2 class="site-stats__heading">
 					{translate key="plugins.generic.siteStatistics.lastMonthMostReadSubmissions"}
 				</h2>
+				<p class="site-stats__description">
+					{translate key="plugins.generic.siteStatistics.lastMonthMostReadSubmissions.description"}
+				</p>
 				{include file=$submissionListTemplate submissions=$lastMonthMostRead}
 			</section>
 		</div>

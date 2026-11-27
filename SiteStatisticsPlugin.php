@@ -15,8 +15,14 @@
 namespace APP\plugins\generic\siteStatistics;
 
 use APP\core\Application;
+use APP\core\Request;
+use APP\core\Services;
+use APP\facades\Repo;
+use APP\plugins\generic\siteStatistics\classes\SiteStatisticsCompiler;
+use NumberFormatter;
 use PKP\core\PKPApplication;
 use PKP\db\DAORegistry;
+use PKP\facades\Locale;
 use PKP\plugins\GenericPlugin;
 use PKP\plugins\Hook;
 use PKP\plugins\PluginRegistry;
@@ -32,6 +38,9 @@ class SiteStatisticsPlugin extends GenericPlugin
 
     /** Plugin setting holding the time the update job was last queued from the statistics page */
     public const SETTING_JOB_QUEUED_AT = 'jobQueuedAt';
+
+    /** Age in seconds after which cached statistics may be stale: the daily update, plus a margin */
+    public const STALE_AFTER = 25 * 60 * 60;
 
     /**
      * Get the plugin instance, loading the plugin if needed (e.g. in a job or a scheduled task)
@@ -57,6 +66,94 @@ class SiteStatisticsPlugin extends GenericPlugin
     {
         $pluginSettingsDao = DAORegistry::getDAO('PluginSettingsDAO'); /** @var PluginSettingsDAO $pluginSettingsDao */
         $pluginSettingsDao->_getCache(Application::CONTEXT_ID_NONE, $this->getName())->flush();
+    }
+
+    /**
+     * Get the compiled statistics
+     *
+     * The statistics are saved by the update job, in another process than the
+     * one reading them. If the cached settings have no statistics or only old
+     * ones, the settings cache may be stale, so flush it and read the
+     * statistics again from the database.
+     */
+    public function getStatistics(): ?array
+    {
+        $statistics = $this->getSetting(Application::CONTEXT_ID_NONE, self::SETTING_STATISTICS);
+        if (empty($statistics) || time() - (int) ($statistics['generatedAt'] ?? 0) > self::STALE_AFTER) {
+            $this->flushSettingsCache();
+            $statistics = $this->getSetting(Application::CONTEXT_ID_NONE, self::SETTING_STATISTICS);
+        }
+        return is_array($statistics) && !empty($statistics) ? $statistics : null;
+    }
+
+    /**
+     * Get the most read recently published submissions of the last days, e.g. for a theme
+     *
+     * @param ?int $count Maximum number of submissions, all when null
+     *
+     * @return array List of [url, submission, context, metric] items, see getLocalizedMostRead()
+     */
+    public function getRecentMostRead(Request $request, ?int $count = null): array
+    {
+        return $this->getLocalizedMostRead($request, $this->getStatistics()['lastMonthMostRead'] ?? [], $count);
+    }
+
+    /**
+     * Localize a list of most read submissions for display
+     *
+     * Submissions that are no longer published, or whose journal is no longer
+     * enabled, are left out.
+     *
+     * @param array $mostRead List of [submissionId, metric] items
+     * @param ?int $count Maximum number of submissions, all when null
+     *
+     * @return array List of items with the URL of the submission, its title as
+     *  HTML, the name of the journal and the formatted number of downloads:
+     *  [url, submission, context, metric]
+     */
+    public function getLocalizedMostRead(Request $request, array $mostRead, ?int $count = null): array
+    {
+        $compiler = new SiteStatisticsCompiler();
+        $localizedMostRead = [];
+        foreach ($mostRead as $item) {
+            if ($count !== null && count($localizedMostRead) >= $count) {
+                break;
+            }
+
+            // The submission may have been unpublished or deleted after the statistics were compiled
+            $submission = Repo::submission()->get($item['submissionId']);
+            if (!$compiler->isPublished($submission)) {
+                continue;
+            }
+
+            // The journal may have been disabled after the statistics were compiled
+            $context = Services::get('context')->get($submission->getData('contextId'));
+            if (!$context?->getEnabled()) {
+                continue;
+            }
+
+            $localizedMostRead[] = [
+                'url' => $request->getDispatcher()->url($request, Application::ROUTE_PAGE, $context->getPath(), 'article', 'view', [$submission->getBestId()]),
+                'submission' => $submission->getCurrentPublication()->getLocalizedFullTitle(null, 'html'),
+                'context' => $context->getLocalizedName(),
+                'metric' => $this->formatNumber($item['metric']),
+            ];
+        }
+        return $localizedMostRead;
+    }
+
+    /**
+     * Format a number for display according to the current locale
+     */
+    public function formatNumber(int $number): string
+    {
+        if (class_exists(NumberFormatter::class)) {
+            $formatted = (new NumberFormatter(Locale::getLocale(), NumberFormatter::DECIMAL))->format($number);
+            if ($formatted !== false) {
+                return $formatted;
+            }
+        }
+        return number_format($number);
     }
 
     /**

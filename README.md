@@ -8,7 +8,7 @@ A plugin for OJS 3.4 that creates a public statistics page for the whole site, c
 - **Articles published per year**: a column chart from the first published article to the current year. Articles are counted by the date they were first published, so new versions do not move them to a later year.
 - **Most read journals**: the 10 journals with the most article downloads during the last 30 days.
 - **Articles by language**: a pie chart of the 5 most common article languages and the rest combined as "Other", by the language chosen at submission.
-- **Most read articles**: the 10 most downloaded articles of all time, and of the last 30 days.
+- **Most read articles**: the 10 most downloaded articles of all time, and the 30 most downloaded articles of the last 30 days among the articles first published within the last year.
 
 Downloads are counted from the OJS usage statistics (article file downloads, abstract views are not included). Disabled journals are not included in any of the statistics.
 
@@ -48,6 +48,17 @@ Both scheduled tasks and jobs need to be running:
 Right after the plugin is enabled there are no statistics yet. The first visit to the page queues the job, and the page shows a message until the job has run.
 
 For performance, the download statistics are read directly from the `metrics_submission` table instead of through the OJS publication statistics service. The table has no index for date ranges, so the queries of the service read the whole table, which can take several minutes on large sites. The plugin reads the table once for the all time statistics, and uses the indexed `load_id` column (the name of the daily usage log file, `usage_events_YYYYMMDD.log`) to read only the rows of the last 30 days. On a site with 35 million rows in the table, these queries take about a minute. Because the statistics service is not used, plugins that change the statistics through its hooks do not affect these statistics.
+
+## Using the statistics in a theme
+
+A theme can show the recently published most read articles, e.g. on the site front page:
+
+```php
+$plugin = PluginRegistry::getPlugin('generic', 'sitestatisticsplugin');
+$mostRead = $plugin?->getEnabled() ? $plugin->getRecentMostRead($request, 6) : [];
+```
+
+Each item has the article `url`, the article title as HTML (`submission`), the journal name (`context`) and the formatted number of downloads (`metric`). The list is read from the compiled statistics, so it adds no statistics queries to the page.
 
 ## Customizing the look
 

@@ -19,9 +19,7 @@ namespace APP\plugins\generic\siteStatistics;
 use APP\core\Application;
 use APP\core\Request;
 use APP\core\Services;
-use APP\facades\Repo;
 use APP\handler\Handler;
-use APP\plugins\generic\siteStatistics\classes\SiteStatisticsCompiler;
 use APP\plugins\generic\siteStatistics\jobs\UpdateSiteStatisticsJob;
 use APP\template\TemplateManager;
 use NumberFormatter;
@@ -33,9 +31,6 @@ class SiteStatisticsPageHandler extends Handler
 {
     /** Minimum number of seconds between queueing update jobs from the statistics page */
     public const JOB_QUEUE_INTERVAL = 60 * 60;
-
-    /** Age in seconds after which cached statistics may be stale: the daily update, plus a margin */
-    public const STALE_AFTER = 25 * 60 * 60;
 
     /** Number of languages shown separately, the rest are combined as "Other" */
     public const LANGUAGE_COUNT = 5;
@@ -73,7 +68,7 @@ class SiteStatisticsPageHandler extends Handler
         // The statistics are compiled by a scheduled task. If they are
         // not available yet, e.g. right after enabling the plugin, queue
         // the update job instead of compiling them during the request.
-        $statistics = $this->getStatistics();
+        $statistics = $this->plugin->getStatistics();
         if (empty($statistics)) {
             $this->queueUpdateJob();
         }
@@ -87,12 +82,12 @@ class SiteStatisticsPageHandler extends Handler
         if (!empty($statistics)) {
             $templateMgr->assign([
                 'generatedAt' => (int) $statistics['generatedAt'],
-                'journalCount' => $this->formatNumber((int) $statistics['journalCount']),
-                'issueCount' => $this->formatNumber((int) $statistics['issueCount']),
-                'submissionCount' => $this->formatNumber((int) $statistics['submissionCount']),
-                'allTimeDownloads' => $this->formatNumber((int) $statistics['allTimeDownloads']),
-                'allTimeMostRead' => $this->getLocalizedMostReadArray($request, $statistics['allTimeMostRead']),
-                'lastMonthMostRead' => $this->getLocalizedMostReadArray($request, $statistics['lastMonthMostRead']),
+                'journalCount' => $this->plugin->formatNumber((int) $statistics['journalCount']),
+                'issueCount' => $this->plugin->formatNumber((int) $statistics['issueCount']),
+                'submissionCount' => $this->plugin->formatNumber((int) $statistics['submissionCount']),
+                'allTimeDownloads' => $this->plugin->formatNumber((int) $statistics['allTimeDownloads']),
+                'allTimeMostRead' => $this->plugin->getLocalizedMostRead($request, $statistics['allTimeMostRead']),
+                'lastMonthMostRead' => $this->plugin->getRecentMostRead($request),
                 'mostReadJournals' => $this->getLocalizedMostReadJournals($request, $statistics['mostReadJournals'] ?? []),
                 'submissionsByYear' => $this->getChartItems(array_map(fn ($item) => [
                     'label' => (string) $item['year'],
@@ -122,24 +117,6 @@ class SiteStatisticsPageHandler extends Handler
     }
 
     /**
-     * Get the compiled statistics
-     *
-     * The statistics are saved by the update job, in another process than the
-     * one showing the page. If the cached settings have no statistics or only
-     * old ones, the settings cache may be stale, so flush it and read the
-     * statistics again from the database.
-     */
-    protected function getStatistics(): ?array
-    {
-        $statistics = $this->plugin->getSetting(Application::CONTEXT_ID_NONE, SiteStatisticsPlugin::SETTING_STATISTICS);
-        if (empty($statistics) || time() - (int) ($statistics['generatedAt'] ?? 0) > self::STALE_AFTER) {
-            $this->plugin->flushSettingsCache();
-            $statistics = $this->plugin->getSetting(Application::CONTEXT_ID_NONE, SiteStatisticsPlugin::SETTING_STATISTICS);
-        }
-        return is_array($statistics) && !empty($statistics) ? $statistics : null;
-    }
-
-    /**
      * Queue the statistics update job, unless it was queued recently
      */
     protected function queueUpdateJob(): void
@@ -151,20 +128,6 @@ class SiteStatisticsPageHandler extends Handler
 
         $this->plugin->updateSetting(Application::CONTEXT_ID_NONE, SiteStatisticsPlugin::SETTING_JOB_QUEUED_AT, time(), 'int');
         dispatch(new UpdateSiteStatisticsJob());
-    }
-
-    /**
-     * Format a number for display according to the current locale
-     */
-    protected function formatNumber(int $number): string
-    {
-        if (class_exists(NumberFormatter::class)) {
-            $formatted = (new NumberFormatter(Locale::getLocale(), NumberFormatter::DECIMAL))->format($number);
-            if ($formatted !== false) {
-                return $formatted;
-            }
-        }
-        return number_format($number);
     }
 
     /**
@@ -197,11 +160,10 @@ class SiteStatisticsPageHandler extends Handler
         return array_map(fn ($item) => [
             'label' => $item['label'],
             'value' => $item['value'],
-            'formattedValue' => $this->formatNumber($item['value']),
+            'formattedValue' => $this->plugin->formatNumber($item['value']),
             'formattedPercentOfTotal' => $this->formatPercent($item['value'] / $total),
         ], $items);
     }
-
 
     /**
      * Get the language chart items: the most common languages, and the rest combined as "Other"
@@ -273,44 +235,9 @@ class SiteStatisticsPageHandler extends Handler
             $journals[] = [
                 'url' => $request->getDispatcher()->url($request, Application::ROUTE_PAGE, $context->getPath()),
                 'name' => $context->getLocalizedName(),
-                'metric' => $this->formatNumber($item['metric']),
+                'metric' => $this->plugin->formatNumber($item['metric']),
             ];
         }
         return $journals;
-    }
-
-    /**
-     * Localize the data in an array containing most read submissions
-     *
-     * @param array $mostReadArray List of [submissionId, metric] items
-     *
-     * @return array List of [url, submission, context, metric] items
-     */
-    protected function getLocalizedMostReadArray(Request $request, array $mostReadArray): array
-    {
-        $compiler = new SiteStatisticsCompiler();
-        $localizedMostReadArray = [];
-        foreach ($mostReadArray as $metric) {
-            // The submission may have been unpublished or deleted after the statistics were compiled
-            $submission = Repo::submission()->get($metric['submissionId']);
-            if (!$compiler->isPublished($submission)) {
-                continue;
-            }
-            $publication = $submission->getCurrentPublication();
-
-            $context = Services::get('context')->get($submission->getData('contextId'));
-            // The journal may have been disabled after the statistics were compiled
-            if (!$context?->getEnabled()) {
-                continue;
-            }
-
-            $localizedMostReadArray[] = [
-                'url' => $request->getDispatcher()->url($request, Application::ROUTE_PAGE, $context->getPath(), 'article', 'view', [$submission->getBestId()]),
-                'submission' => $publication->getLocalizedFullTitle(null, 'html'),
-                'context' => $context->getLocalizedName(),
-                'metric' => $this->formatNumber($metric['metric']),
-            ];
-        }
-        return $localizedMostReadArray;
     }
 }

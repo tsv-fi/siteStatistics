@@ -53,7 +53,10 @@ msgid "plugins.generic.siteStatistics.allTimeMostReadSubmissions"
 msgstr "Kaikkien aikojen luetuimmat artikkelit"
 
 msgid "plugins.generic.siteStatistics.lastMonthMostReadSubmissions"
-msgstr "Suosituimmat artikkelit viimeisten 30 päivän aikana"
+msgstr "Luetuimmat uudet artikkelit viimeisten 30 päivän aikana"
+
+msgid "plugins.generic.siteStatistics.lastMonthMostReadSubmissions.description"
+msgstr "Viimeisen vuoden aikana julkaistut artikkelit."
 
 msgid "plugins.generic.siteStatistics.noData"
 msgstr "Tilastoja ei ole vielä saatavilla."

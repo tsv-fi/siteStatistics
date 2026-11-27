@@ -34,6 +34,12 @@ class SiteStatisticsCompiler
     /** Number of submissions and journals shown in the most read lists */
     public const MOST_READ_COUNT = 10;
 
+    /** Number of submissions in the list of recently published most read submissions */
+    public const RECENT_MOST_READ_COUNT = 30;
+
+    /** Submissions first published within this number of days are recently published */
+    public const RECENT_PUBLISHED_DAYS = 365;
+
     /** Number of most read submissions checked at a time for being still published */
     public const PUBLISHED_CHECK_BATCH_SIZE = 30;
 
@@ -97,9 +103,12 @@ class SiteStatisticsCompiler
         $statistics['allTimeMostRead'] = $this->getMostReadPublished($allTimeDownloads);
         unset($allTimeDownloads);
 
-        // Most read submissions and journals during the last days, from one query
+        // Most read recently published submissions and most read journals during the last days, from one query
         [$lastDaysDownloads, $lastDaysContextIds] = $this->getLastDaysDownloads($contextIds);
-        $statistics['lastMonthMostRead'] = $this->getMostReadPublished($lastDaysDownloads);
+        $statistics['lastMonthMostRead'] = $this->getMostReadPublished(
+            array_intersect_key($lastDaysDownloads, $this->getRecentlyPublishedSubmissionIds($contextIds)),
+            self::RECENT_MOST_READ_COUNT
+        );
         $statistics['mostReadJournals'] = $this->getMostReadJournals($lastDaysDownloads, $lastDaysContextIds);
 
         $statistics['submissionsByYear'] = $this->getSubmissionsByYear($contextIds);
@@ -211,10 +220,11 @@ class SiteStatisticsCompiler
      * Get the most downloaded submissions that are still published
      *
      * @param array<int,int> $downloads Downloads by submission ID
+     * @param int $count Maximum number of submissions
      *
      * @return array List of [submissionId, metric] items, most downloaded first
      */
-    protected function getMostReadPublished(array $downloads): array
+    protected function getMostReadPublished(array $downloads, int $count = self::MOST_READ_COUNT): array
     {
         arsort($downloads);
 
@@ -227,12 +237,38 @@ class SiteStatisticsCompiler
                     continue;
                 }
                 $mostRead[] = ['submissionId' => $submissionId, 'metric' => $downloads[$submissionId]];
-                if (count($mostRead) === self::MOST_READ_COUNT) {
+                if (count($mostRead) === $count) {
                     return $mostRead;
                 }
             }
         }
         return $mostRead;
+    }
+
+    /**
+     * Get the IDs of the published submissions that were first published recently
+     *
+     * A submission may have several published versions. It is recently
+     * published only when its first version is, so that a new version of an
+     * old submission does not make it recent.
+     *
+     * @param int[] $contextIds Journals to include, must not be empty
+     *
+     * @return array<int,true> Submission IDs as keys
+     */
+    protected function getRecentlyPublishedSubmissionIds(array $contextIds): array
+    {
+        return DB::table('publications as p')
+            ->join('submissions as s', 's.submission_id', '=', 'p.submission_id')
+            ->whereIn('s.context_id', $contextIds)
+            ->where('s.status', Submission::STATUS_PUBLISHED)
+            ->where('p.status', Submission::STATUS_PUBLISHED)
+            ->whereNotNull('p.date_published')
+            ->groupBy('p.submission_id')
+            ->havingRaw('MIN(p.date_published) >= ?', [date('Y-m-d', strtotime('-' . self::RECENT_PUBLISHED_DAYS . ' days'))])
+            ->pluck('p.submission_id')
+            ->mapWithKeys(fn ($submissionId) => [(int) $submissionId => true])
+            ->all();
     }
 
     /**

@@ -58,6 +58,14 @@
 	margin: 0 0 var(--site-stats-gap);
 }
 
+.site-stats__heading:has(+ .site-stats__description) {
+	margin-bottom: 0.25rem;
+}
+
+.site-stats__description {
+	margin: 0 0 1rem;
+}
+
 .site-stats__grid {
 	display: grid;
 	grid-template-columns: minmax(0, 1fr);
@@ -71,6 +79,7 @@
 }
 
 .site-stats__updated,
+.site-stats__description,
 .site-stats__empty {
 	color: var(--site-stats-text-muted);
 }
