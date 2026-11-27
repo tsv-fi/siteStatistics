@@ -22,6 +22,8 @@
 	--site-stats-text-muted: #666;
 	--site-stats-gap: 1.5rem;
 	--site-stats-radius: 0.5rem;
+	--site-stats-heading-size: 1.5rem;       /* section headings */
+	--site-stats-heading-weight: 700;
 	--site-stats-chart-height: 16rem;       /* column chart */
 	--site-stats-pie-chart-height: 18rem;   /* pie chart, including the legend */
 
@@ -41,8 +43,19 @@
 	margin-bottom: calc(var(--site-stats-gap) * 2);
 }
 
+/*
+ * Section headings have their own size, because some themes reset the
+ * size of h2 elements outside their own content areas.
+ */
 .site-stats__heading {
 	margin: 0 0 1rem;
+	font-size: var(--site-stats-heading-size);
+	font-weight: var(--site-stats-heading-weight);
+	line-height: 1.2;
+}
+
+.site-stats__updated {
+	margin: 0 0 var(--site-stats-gap);
 }
 
 .site-stats__grid {

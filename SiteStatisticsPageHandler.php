@@ -25,6 +25,7 @@ use APP\plugins\generic\siteStatistics\classes\SiteStatisticsCompiler;
 use APP\plugins\generic\siteStatistics\jobs\UpdateSiteStatisticsJob;
 use APP\template\TemplateManager;
 use NumberFormatter;
+use PKP\core\Core;
 use PKP\core\PKPString;
 use PKP\facades\Locale;
 
@@ -59,14 +60,13 @@ class SiteStatisticsPageHandler extends Handler
     public function index($args, $request)
     {
         $templateMgr = TemplateManager::getManager($request);
-        $pluginUrl = $request->getBaseUrl() . '/' . $this->plugin->getPluginPath();
-        $templateMgr->addStyleSheet('siteStatisticsStyles', $pluginUrl . '/css/siteStatistics.css');
+        $templateMgr->addStyleSheet('siteStatisticsStyles', $this->getAssetUrl($request, 'css/siteStatistics.css'));
 
         // Chart.js is installed with composer, see composer.json
-        $templateMgr->addJavaScript('siteStatisticsChartJs', $pluginUrl . '/lib/vendor/chartjs/chart.js/dist/chart.umd.min.js');
+        $templateMgr->addJavaScript('siteStatisticsChartJs', $this->getAssetUrl($request, 'lib/vendor/chartjs/chart.js/dist/chart.umd.min.js'));
         $templateMgr->addJavaScript(
             'siteStatisticsCharts',
-            $pluginUrl . '/js/siteStatistics.js',
+            $this->getAssetUrl($request, 'js/siteStatistics.js'),
             ['priority' => TemplateManager::STYLE_SEQUENCE_LATE]
         );
 
@@ -103,6 +103,22 @@ class SiteStatisticsPageHandler extends Handler
         }
 
         return $templateMgr->display($this->plugin->getTemplateResource('siteStatistics.tpl'));
+    }
+
+    /**
+     * Get the URL of a CSS or JavaScript file of the plugin
+     *
+     * The modification time of the file is added to the URL, so that browsers
+     * load the file again when the plugin is updated. Otherwise the template
+     * manager adds the OJS version, which does not change with the plugin.
+     *
+     * @param string $path Path of the file within the plugin folder
+     */
+    protected function getAssetUrl(Request $request, string $path): string
+    {
+        $url = $request->getBaseUrl() . '/' . $this->plugin->getPluginPath() . '/' . $path;
+        $modified = @filemtime(Core::getBaseDir() . '/' . $this->plugin->getPluginPath() . '/' . $path);
+        return $modified ? $url . '?v=' . $modified : $url;
     }
 
     /**
