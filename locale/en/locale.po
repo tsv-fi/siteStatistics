@@ -95,3 +95,15 @@ msgstr "Language"
 
 msgid "plugins.generic.siteStatistics.share"
 msgstr "Share"
+
+msgid "plugins.generic.siteStatistics.yearHeading"
+msgstr "{$year} So Far"
+
+msgid "plugins.generic.siteStatistics.yearDownloads"
+msgstr "Article Downloads"
+
+msgid "plugins.generic.siteStatistics.yearIssueCount"
+msgstr "New Issues"
+
+msgid "plugins.generic.siteStatistics.yearSubmissionCount"
+msgstr "New Articles"

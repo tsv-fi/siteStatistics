@@ -96,6 +96,15 @@ class SiteStatisticsPageHandler extends Handler
                 'submissionsByLanguage' => $this->getChartItems($this->getLanguageItems($statistics['submissionsByLanguage'] ?? [])),
             ]);
         }
+        // Statistics compiled before the current year counters were added do not have them
+        if (isset($statistics['year'])) {
+            $templateMgr->assign([
+                'year' => (int) $statistics['year'],
+                'yearDownloads' => $this->plugin->formatNumber((int) $statistics['yearDownloads']),
+                'yearIssueCount' => $this->plugin->formatNumber((int) $statistics['yearIssueCount']),
+                'yearSubmissionCount' => $this->plugin->formatNumber((int) $statistics['yearSubmissionCount']),
+            ]);
+        }
 
         return $templateMgr->display($this->plugin->getTemplateResource('siteStatistics.tpl'));
     }

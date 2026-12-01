@@ -131,45 +131,79 @@
 				{/if}
 			</section>
 
-			{* Articles by language *}
-			<section class="site-stats__section site-stats__section--languages">
-				<h2 class="site-stats__heading" id="site-stats-languages-heading">
-					{translate key="plugins.generic.siteStatistics.submissionsByLanguage"}
-				</h2>
-				{if $submissionsByLanguage}
-					{*
-					 * The chart is hidden from screen readers. The table is the legend of the chart,
-					 * with the numbers, so also the smallest languages can be read.
-					 *}
-					<div class="site-stats__chart site-stats__chart--pie" data-site-stats-chart="pie">
-						<div class="site-stats__chart-canvas" aria-hidden="true">
-							<canvas></canvas>
-						</div>
-						<table class="site-stats__legend" aria-labelledby="site-stats-languages-heading">
-							<thead>
-								<tr>
-									<th scope="col">{translate key="plugins.generic.siteStatistics.language"}</th>
-									<th scope="col">{translate key="plugins.generic.siteStatistics.submissionCount"}</th>
-									<th scope="col">{translate key="plugins.generic.siteStatistics.share"}</th>
-								</tr>
-							</thead>
-							<tbody>
-								{foreach from=$submissionsByLanguage item="language"}
+			{* Articles by language and the current year, stacked in the same column *}
+			<div class="site-stats__column">
+				<section class="site-stats__section site-stats__section--languages">
+					<h2 class="site-stats__heading" id="site-stats-languages-heading">
+						{translate key="plugins.generic.siteStatistics.submissionsByLanguage"}
+					</h2>
+					{if $submissionsByLanguage}
+						{*
+						 * The chart is hidden from screen readers. The table is the legend of the chart,
+						 * with the numbers, so also the smallest languages can be read.
+						 *}
+						<div class="site-stats__chart site-stats__chart--pie" data-site-stats-chart="pie">
+							<div class="site-stats__chart-canvas" aria-hidden="true">
+								<canvas></canvas>
+							</div>
+							<table class="site-stats__legend" aria-labelledby="site-stats-languages-heading">
+								<thead>
 									<tr>
-										<th scope="row"><span class="site-stats__legend-swatch" aria-hidden="true"></span>{$language.label|escape}</th>
-										<td data-value="{$language.value|escape}">{$language.formattedValue|escape}</td>
-										<td>{$language.formattedPercentOfTotal|escape}</td>
+										<th scope="col">{translate key="plugins.generic.siteStatistics.language"}</th>
+										<th scope="col">{translate key="plugins.generic.siteStatistics.submissionCount"}</th>
+										<th scope="col">{translate key="plugins.generic.siteStatistics.share"}</th>
 									</tr>
-								{/foreach}
-							</tbody>
-						</table>
-					</div>
-				{else}
-					<p class="site-stats__empty">
-						{translate key="plugins.generic.siteStatistics.noData"}
-					</p>
+								</thead>
+								<tbody>
+									{foreach from=$submissionsByLanguage item="language"}
+										<tr>
+											<th scope="row"><span class="site-stats__legend-swatch" aria-hidden="true"></span>{$language.label|escape}</th>
+											<td data-value="{$language.value|escape}">{$language.formattedValue|escape}</td>
+											<td>{$language.formattedPercentOfTotal|escape}</td>
+										</tr>
+									{/foreach}
+								</tbody>
+							</table>
+						</div>
+					{else}
+						<p class="site-stats__empty">
+							{translate key="plugins.generic.siteStatistics.noData"}
+						</p>
+					{/if}
+				</section>
+
+				{* The current year so far *}
+				{if $year}
+					<section class="site-stats__section site-stats__section--year">
+						<h2 class="site-stats__heading">
+							{translate key="plugins.generic.siteStatistics.yearHeading" year=$year}
+						</h2>
+						<ul class="site-stats__tiles site-stats__tiles--compact">
+							<li class="site-stats__tile">
+								<span class="site-stats__tile-label">
+									<span class="fa fa-download site-stats__icon" aria-hidden="true"></span>
+									{translate key="plugins.generic.siteStatistics.yearDownloads"}
+								</span>
+								<span class="site-stats__tile-value">{$yearDownloads|escape}</span>
+							</li>
+							<li class="site-stats__tile">
+								<span class="site-stats__tile-label">
+									<span class="fa fa-book site-stats__icon" aria-hidden="true"></span>
+									{translate key="plugins.generic.siteStatistics.yearIssueCount"}
+								</span>
+								<span class="site-stats__tile-value">{$yearIssueCount|escape}</span>
+							</li>
+							<li class="site-stats__tile">
+								<span class="site-stats__tile-label">
+									<span class="fa fa-files-o site-stats__icon" aria-hidden="true"></span>
+									{translate key="plugins.generic.siteStatistics.yearSubmissionCount"}
+								</span>
+								<span class="site-stats__tile-value">{$yearSubmissionCount|escape}</span>
+							</li>
+						</ul>
+					</section>
 				{/if}
-			</section>
+			</div>
 
 			{* All time most read articles *}
 			<section class="site-stats__section site-stats__section--most-read">

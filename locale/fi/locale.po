@@ -95,3 +95,15 @@ msgstr "Kieli"
 
 msgid "plugins.generic.siteStatistics.share"
 msgstr "Osuus"
+
+msgid "plugins.generic.siteStatistics.yearHeading"
+msgstr "Vuosi {$year} tähän mennessä"
+
+msgid "plugins.generic.siteStatistics.yearDownloads"
+msgstr "Artikkelien lataukset"
+
+msgid "plugins.generic.siteStatistics.yearIssueCount"
+msgstr "Uudet numerot"
+
+msgid "plugins.generic.siteStatistics.yearSubmissionCount"
+msgstr "Uudet artikkelit"

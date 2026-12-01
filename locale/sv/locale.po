@@ -95,3 +95,15 @@ msgstr "Språk"
 
 msgid "plugins.generic.siteStatistics.share"
 msgstr "Andel"
+
+msgid "plugins.generic.siteStatistics.yearHeading"
+msgstr "Hittills under {$year}"
+
+msgid "plugins.generic.siteStatistics.yearDownloads"
+msgstr "Nedladdningar av artiklar"
+
+msgid "plugins.generic.siteStatistics.yearIssueCount"
+msgstr "Nya nummer"
+
+msgid "plugins.generic.siteStatistics.yearSubmissionCount"
+msgstr "Nya artiklar"

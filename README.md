@@ -8,6 +8,7 @@ A plugin for OJS 3.4 that creates a public statistics page for the whole site, c
 - **Articles published per year**: a column chart from the first published article to the current year. Articles are counted by the date they were first published, so new versions do not move them to a later year.
 - **Most read journals**: the 10 journals with the most article downloads during the last 30 days.
 - **Articles by language**: a pie chart of the 5 most common article languages and the rest combined as "Other", by the language chosen at submission.
+- **The current year so far**: article downloads, published issues and new articles of the current year, shown under the language chart. The downloads are read from the monthly COUNTER statistics.
 - **Most read articles**: the 20 most downloaded articles of all time, and the 20 most downloaded articles of the last 30 days among the articles first published within the last year.
 
 Downloads are counted from the OJS usage statistics (article file downloads, abstract views are not included). Disabled journals are not included in any of the statistics.

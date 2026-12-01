@@ -161,6 +161,24 @@
 	line-height: 1.2;
 }
 
+/* Compact tiles: one per row, the label and the value side by side */
+.site-stats__tiles--compact {
+	grid-template-columns: minmax(0, 1fr);
+	gap: 0.5rem;
+}
+
+.site-stats__tiles--compact .site-stats__tile {
+	flex-direction: row;
+	flex-wrap: wrap;
+	justify-content: space-between;
+	align-items: baseline;
+	padding: 0.75rem var(--site-stats-gap);
+}
+
+.site-stats__tiles--compact .site-stats__tile-value {
+	font-size: 1.5rem;
+}
+
 /* Charts */
 
 .site-stats__chart {

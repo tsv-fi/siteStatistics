@@ -77,6 +77,10 @@ class SiteStatisticsCompiler
             'mostReadJournals' => [],
             'submissionsByYear' => [],
             'submissionsByLanguage' => [],
+            'year' => (int) date('Y'),
+            'yearDownloads' => 0,
+            'yearIssueCount' => 0,
+            'yearSubmissionCount' => 0,
         ];
 
         if (empty($contextIds)) {
@@ -112,6 +116,12 @@ class SiteStatisticsCompiler
 
         $statistics['submissionsByYear'] = $this->getSubmissionsByYear($contextIds);
         $statistics['submissionsByLanguage'] = $this->getSubmissionsByLanguage($contextIds);
+
+        // The current year so far
+        $year = $statistics['year'];
+        $statistics['yearDownloads'] = $this->getYearDownloads($contextIds, $year);
+        $statistics['yearIssueCount'] = $this->getYearIssueCount($contextIds, $year);
+        $statistics['yearSubmissionCount'] = (int) (collect($statistics['submissionsByYear'])->firstWhere('year', $year)['count'] ?? 0);
 
         return $statistics;
     }
@@ -350,6 +360,36 @@ class SiteStatisticsCompiler
             $submissionsByYear[] = ['year' => $year, 'count' => $counts->get($year, 0)];
         }
         return $submissionsByYear;
+    }
+
+    /**
+     * Get the number of downloads during a year, until yesterday
+     *
+     * Read from the monthly COUNTER statistics, which are small compared to
+     * the metrics_submission table. The requests are the file downloads.
+     *
+     * @param int[] $contextIds Journals to include, must not be empty
+     */
+    protected function getYearDownloads(array $contextIds, int $year): int
+    {
+        return (int) DB::table('metrics_counter_submission_monthly')
+            ->whereIn('context_id', $contextIds)
+            ->whereBetween('month', [$year * 100 + 1, $year * 100 + 12])
+            ->sum('metric_requests');
+    }
+
+    /**
+     * Get the number of issues published during a year
+     *
+     * @param int[] $contextIds Journals to include, must not be empty
+     */
+    protected function getYearIssueCount(array $contextIds, int $year): int
+    {
+        return DB::table('issues')
+            ->whereIn('journal_id', $contextIds)
+            ->where('published', 1)
+            ->whereBetween('date_published', [$year . '-01-01 00:00:00', $year . '-12-31 23:59:59'])
+            ->count();
     }
 
     /**
