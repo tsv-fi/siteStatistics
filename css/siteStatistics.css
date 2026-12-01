@@ -91,6 +91,8 @@
 }
 
 .site-stats__icon {
+	/* Themes may reset all svg elements to display: block */
+	display: inline-block;
 	flex-shrink: 0;
 	width: 1em;
 	height: 1em;
