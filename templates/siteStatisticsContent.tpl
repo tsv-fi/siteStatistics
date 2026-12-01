@@ -30,28 +30,28 @@
 			<ul class="site-stats__tiles">
 				<li class="site-stats__tile">
 					<span class="site-stats__tile-label">
-						<span class="fa fa-server site-stats__icon" aria-hidden="true"></span>
+						{include file=$siteStatisticsIconTemplate icon="journals"}
 						{translate key="plugins.generic.siteStatistics.journalCount"}
 					</span>
 					<span class="site-stats__tile-value">{$journalCount|escape}</span>
 				</li>
 				<li class="site-stats__tile">
 					<span class="site-stats__tile-label">
-						<span class="fa fa-book site-stats__icon" aria-hidden="true"></span>
+						{include file=$siteStatisticsIconTemplate icon="issues"}
 						{translate key="plugins.generic.siteStatistics.issueCount"}
 					</span>
 					<span class="site-stats__tile-value">{$issueCount|escape}</span>
 				</li>
 				<li class="site-stats__tile">
 					<span class="site-stats__tile-label">
-						<span class="fa fa-files-o site-stats__icon" aria-hidden="true"></span>
+						{include file=$siteStatisticsIconTemplate icon="articles"}
 						{translate key="plugins.generic.siteStatistics.submissionCount"}
 					</span>
 					<span class="site-stats__tile-value">{$submissionCount|escape}</span>
 				</li>
 				<li class="site-stats__tile">
 					<span class="site-stats__tile-label">
-						<span class="fa fa-download site-stats__icon" aria-hidden="true"></span>
+						{include file=$siteStatisticsIconTemplate icon="download"}
 						{translate key="plugins.generic.siteStatistics.allTimeDownloads"}
 					</span>
 					<span class="site-stats__tile-value">{$allTimeDownloads|escape}</span>
@@ -83,10 +83,10 @@
 								</tr>
 							</thead>
 							<tbody>
-								{foreach from=$submissionsByYear item="year"}
+								{foreach from=$submissionsByYear item="yearItem"}
 									<tr>
-										<th scope="row">{$year.label|escape}</th>
-										<td data-value="{$year.value|escape}">{$year.formattedValue|escape}</td>
+										<th scope="row">{$yearItem.label|escape}</th>
+										<td data-value="{$yearItem.value|escape}">{$yearItem.formattedValue|escape}</td>
 									</tr>
 								{/foreach}
 							</tbody>
@@ -116,7 +116,7 @@
 									</span>
 									<span class="site-stats__list-meta">
 										<span class="site-stats__list-metric">
-											<span class="fa fa-download site-stats__icon" aria-hidden="true"></span>
+											{include file=$siteStatisticsIconTemplate icon="download"}
 											{translate key="plugins.generic.siteStatistics.downloads" downloads=$journal.metric}
 										</span>
 									</span>
@@ -173,29 +173,36 @@
 				</section>
 
 				{* The current year so far *}
-				{if $year}
+				{if $currentYear}
 					<section class="site-stats__section site-stats__section--year">
 						<h2 class="site-stats__heading">
-							{translate key="plugins.generic.siteStatistics.yearHeading" year=$year}
+							{translate key="plugins.generic.siteStatistics.yearHeading" year=$currentYear}
 						</h2>
 						<ul class="site-stats__tiles site-stats__tiles--compact">
 							<li class="site-stats__tile">
 								<span class="site-stats__tile-label">
-									<span class="fa fa-download site-stats__icon" aria-hidden="true"></span>
+									{include file=$siteStatisticsIconTemplate icon="download"}
 									{translate key="plugins.generic.siteStatistics.yearDownloads"}
 								</span>
 								<span class="site-stats__tile-value">{$yearDownloads|escape}</span>
 							</li>
 							<li class="site-stats__tile">
 								<span class="site-stats__tile-label">
-									<span class="fa fa-book site-stats__icon" aria-hidden="true"></span>
+									{include file=$siteStatisticsIconTemplate icon="trend"}
+									{translate key="plugins.generic.siteStatistics.yearDownloadsPerDay"}
+								</span>
+								<span class="site-stats__tile-value">{$yearDownloadsPerDay|escape}</span>
+							</li>
+							<li class="site-stats__tile">
+								<span class="site-stats__tile-label">
+									{include file=$siteStatisticsIconTemplate icon="issues"}
 									{translate key="plugins.generic.siteStatistics.yearIssueCount"}
 								</span>
 								<span class="site-stats__tile-value">{$yearIssueCount|escape}</span>
 							</li>
 							<li class="site-stats__tile">
 								<span class="site-stats__tile-label">
-									<span class="fa fa-files-o site-stats__icon" aria-hidden="true"></span>
+									{include file=$siteStatisticsIconTemplate icon="articles"}
 									{translate key="plugins.generic.siteStatistics.yearSubmissionCount"}
 								</span>
 								<span class="site-stats__tile-value">{$yearSubmissionCount|escape}</span>

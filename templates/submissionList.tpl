@@ -8,6 +8,7 @@
  * List of most read submissions on the site statistics page.
  *
  * @uses $submissions array List of [url, submission, context, metric] items
+ * @uses $siteStatisticsIconTemplate string Template resource of the icons
  *}
 {if $submissions}
 	<ol class="site-stats__list">
@@ -22,7 +23,7 @@
 							{$submission.context|escape}
 						</span>
 						<span class="site-stats__list-metric">
-							<span class="fa fa-download site-stats__icon" aria-hidden="true"></span>
+							{include file=$siteStatisticsIconTemplate icon="download"}
 							{translate key="plugins.generic.siteStatistics.downloads" downloads=$submission.metric}
 						</span>
 					</span>

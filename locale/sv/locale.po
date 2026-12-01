@@ -107,3 +107,6 @@ msgstr "Nya nummer"
 
 msgid "plugins.generic.siteStatistics.yearSubmissionCount"
 msgstr "Nya artiklar"
+
+msgid "plugins.generic.siteStatistics.yearDownloadsPerDay"
+msgstr "Nedladdningar per dag"

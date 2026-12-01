@@ -107,3 +107,6 @@ msgstr "Uudet numerot"
 
 msgid "plugins.generic.siteStatistics.yearSubmissionCount"
 msgstr "Uudet artikkelit"
+
+msgid "plugins.generic.siteStatistics.yearDownloadsPerDay"
+msgstr "Latauksia päivässä"

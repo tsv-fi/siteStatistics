@@ -78,6 +78,7 @@ class SiteStatisticsPageHandler extends Handler
             'siteName' => $request->getSite()->getLocalizedTitle(),
             'siteStatisticsContentTemplate' => $this->plugin->getTemplateResource('siteStatisticsContent.tpl'),
             'submissionListTemplate' => $this->plugin->getTemplateResource('submissionList.tpl'),
+            'siteStatisticsIconTemplate' => $this->plugin->getTemplateResource('icon.tpl'),
         ]);
         if (!empty($statistics)) {
             $templateMgr->assign([
@@ -99,8 +100,9 @@ class SiteStatisticsPageHandler extends Handler
         // Statistics compiled before the current year counters were added do not have them
         if (isset($statistics['year'])) {
             $templateMgr->assign([
-                'year' => (int) $statistics['year'],
+                'currentYear' => (int) $statistics['year'],
                 'yearDownloads' => $this->plugin->formatNumber((int) $statistics['yearDownloads']),
+                'yearDownloadsPerDay' => $this->plugin->formatNumber((int) ($statistics['yearDownloadsPerDay'] ?? 0)),
                 'yearIssueCount' => $this->plugin->formatNumber((int) $statistics['yearIssueCount']),
                 'yearSubmissionCount' => $this->plugin->formatNumber((int) $statistics['yearSubmissionCount']),
             ]);

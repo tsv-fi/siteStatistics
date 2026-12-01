@@ -79,6 +79,7 @@ class SiteStatisticsCompiler
             'submissionsByLanguage' => [],
             'year' => (int) date('Y'),
             'yearDownloads' => 0,
+            'yearDownloadsPerDay' => 0,
             'yearIssueCount' => 0,
             'yearSubmissionCount' => 0,
         ];
@@ -120,6 +121,9 @@ class SiteStatisticsCompiler
         // The current year so far
         $year = $statistics['year'];
         $statistics['yearDownloads'] = $this->getYearDownloads($contextIds, $year);
+        // The downloads are counted until yesterday, i.e. for the full days of the year so far
+        $yearDays = (int) date('z');
+        $statistics['yearDownloadsPerDay'] = $yearDays > 0 ? (int) round($statistics['yearDownloads'] / $yearDays) : 0;
         $statistics['yearIssueCount'] = $this->getYearIssueCount($contextIds, $year);
         $statistics['yearSubmissionCount'] = (int) (collect($statistics['submissionsByYear'])->firstWhere('year', $year)['count'] ?? 0);
 

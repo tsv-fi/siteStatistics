@@ -91,8 +91,12 @@
 }
 
 .site-stats__icon {
-	color: var(--site-stats-accent);
+	flex-shrink: 0;
+	width: 1em;
+	height: 1em;
 	margin-right: 0.25rem;
+	color: var(--site-stats-accent);
+	vertical-align: -0.125em;
 }
 
 /* Only visible to screen readers */

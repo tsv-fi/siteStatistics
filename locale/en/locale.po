@@ -107,3 +107,6 @@ msgstr "New Issues"
 
 msgid "plugins.generic.siteStatistics.yearSubmissionCount"
 msgstr "New Articles"
+
+msgid "plugins.generic.siteStatistics.yearDownloadsPerDay"
+msgstr "Downloads per Day"
